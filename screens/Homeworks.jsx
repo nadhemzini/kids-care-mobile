@@ -50,31 +50,28 @@ const Homeworks = ({ navigation }) => {
     useEffect(() => {
         const fetchData = async () => {
             try {
-                const token = await AsyncStorage.getItem('token');
-                console.log(token);
+                const userDataJson = await AsyncStorage.getItem('parent');
+                const userData = JSON.parse(userDataJson);
+                setParent(userData);
 
-                axios.get(`${api}/api/parent/enfants/${parent.id}`, {
+                const token = await AsyncStorage.getItem('token');
+                setToken(token);
+
+                const res = await axios.get(`${api}/api/parent/enfants/${userData.id}`, {
                     headers: {
                         'Authorization': `Bearer ${token}`,
                         'Accept': 'application/json'
                     }
-                })
-                    .then((res) => {
-                        setEleve(res.data.data);
-                        console.info(res.data.data);
+                });
 
-                    })
-                    .catch((err) => {
-                        console.error(`Error: ${err}`);
-                        setError(err);
-
-                    });
+                setEleve(res.data.data);
             } catch (error) {
-                console.error('Error retrieving token:', error);
+                console.error('Error:', error);
+                setError(error);
             }
         };
 
-        fetchData(); // Call the asynchronous function
+        fetchData();
     }, []);
     console.log(eleve[0]?.classes?.id);
     const [selectedValue, setSelectedValue] = useState(eleve[0]?.classes?.id);
@@ -83,8 +80,7 @@ const Homeworks = ({ navigation }) => {
         const fetchData = async () => {
             try {
                 const token = await AsyncStorage.getItem('token');
-                console.log('Token:', token);
-                setToken(token);
+
 
                 axios.get(`${api}/api/parent/homeworkbyclass/${selectedValue}`, {
                     headers: {
@@ -97,7 +93,7 @@ const Homeworks = ({ navigation }) => {
                         setLoading(false);
                     })
                     .catch((err) => {
-                        console.error(`Error: ${err}`);
+                        console.log(`Error: ${err}`);
                         setError(err);
                         setLoading(false);
                     });
@@ -144,11 +140,11 @@ const Homeworks = ({ navigation }) => {
                         color: 'red',
                         textAlign: 'center',
                         marginTop: 20,
-                    }}>There is no homework</Text>
+                    }}>Il n'y a pas de devoirs</Text>
                 ) : (
                     response.map((posts, index) => (
                         <Card
-
+                            key={index}
                             Image={posts.image}
                             title={posts.title}
                             description={posts.description}

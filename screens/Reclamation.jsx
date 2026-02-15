@@ -95,7 +95,7 @@ const Reclamation = ({ navigation }) => {
 
     useEffect(() => {
         getClaims();
-    }, []);
+    }, [response?.length, parent?.id]);
 
     return (
         <DismissKeyboard>

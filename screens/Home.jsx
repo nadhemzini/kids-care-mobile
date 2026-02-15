@@ -62,6 +62,7 @@ const Home = ({ navigation }) => {
         <View style={{ flex: 1, backgroundColor: '#d3d3d3' }}>
             <View>
                 <Header
+
                     name='Home'
                     backgroundColor={'#696cff'}
                     iconName={'reorder-three'}
@@ -75,7 +76,7 @@ const Home = ({ navigation }) => {
 
             <ScrollView style={{ flex: 1, width: '100%' }}>
                 {response.map((posts, index) =>
-                    <Card Image={posts.image} title={posts.title} description={posts.description} />
+                    <Card Key={index} Image={posts.image} title={posts.title} description={posts.description} />
                 )}
             </ScrollView>
 

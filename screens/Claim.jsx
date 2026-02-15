@@ -120,7 +120,7 @@ function Claim({ navigation }) {
                         </View>
                     ) : (
                         <View style={styles.button}>
-                            <FlatButton onpress={handleSubmit} text='save' />
+                            <FlatButton onpress={handleSubmit} text='sauvgarder' />
                         </View>
                     )}
                 </View>

@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1046286506539",
+    "project_id": "fir-pushnotification-afec9",
+    "storage_bucket": "fir-pushnotification-afec9.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1046286506539:android:15eff01e12df4dfa1f286e",
+        "android_client_info": {
+          "package_name": "com.mobile"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCGnqkMNrdjNHedMi8-vtEdPr_UfLQSfEg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

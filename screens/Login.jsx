@@ -88,7 +88,7 @@ function Login({ navigation }) {
                             marginVertical: 30
 
                         }}>
-                            Login here
+                            Connectez-vous ici
                         </Text>
                         <Text
                             style={{
@@ -98,7 +98,7 @@ function Login({ navigation }) {
                                 textAlign: 'center'
                             }}
                         >
-                            Welcome back you've been missed!
+                            Bon retour à la KidsCare
 
                         </Text>
                     </View>
@@ -174,7 +174,7 @@ function Login({ navigation }) {
                                 textAlign: 'center',
                                 fontSize: 20
                             }}>
-                            LOGI IN
+                            Se connecter
                         </Text>
                     </TouchableOpacity>
                 </View>

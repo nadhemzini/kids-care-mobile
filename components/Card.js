@@ -8,44 +8,41 @@ const App = (props) => {
     const deviceWidth = Math.round(Dimensions.get('window').width)
 
     return (
-
         <SafeAreaView style={{ flex: 1 }}>
-            <ScrollView>
-                <Card style={{ width: deviceWidth - 25, margin: 10 }}>
+            <ScrollView contentContainerStyle={{ alignItems: 'center' }}>
+                <Card key={props.id} style={{ width: deviceWidth - 50, margin: 20, borderRadius: 10 }}>
                     {props.Image &&
                         <Card.Cover
                             source={{
                                 uri: `${api}/images/${props.Image}`,
                             }}
+                            style={{ borderTopLeftRadius: 10, borderTopRightRadius: 10 }}
                         />
                     }
                     <Card.Title
                         title={props.title}
-
+                        titleStyle={{ color: COLORS.black, fontWeight: 'bold' }}
                     />
                     <Card.Content>
-                        <Text>{props.description}</Text>
+                        <Text style={{ color: COLORS.darkGray }}>{props.description}</Text>
                         {props.start &&
                             <Text style={{
+                                marginTop: 10,
                                 fontWeight: 'bold',
-                                fontSize: 20,
-                                maxHeight: "60%",
-                                textAlign: 'center',
-                                color: COLORS.secondary
-                            }}> START: {props.start}</Text>
+                                fontSize: 16,
+                                color: COLORS.black
+                            }}> Debut: {props.start}</Text>
                         }
                         {props.end &&
                             <Text style={{
+                                marginTop: 10,
                                 fontWeight: 'bold',
-                                fontSize: 20,
-                                maxHeight: "60%",
-                                textAlign: 'center',
-                                color: COLORS.secondary
-                            }}> END: {props.end}</Text>
+                                fontSize: 16,
+                                color: COLORS.black
+                            }}> Fin: {props.end}</Text>
                         }
                     </Card.Content>
                 </Card>
-
             </ScrollView>
         </SafeAreaView>
     );

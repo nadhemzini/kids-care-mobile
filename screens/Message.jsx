@@ -1,73 +1,66 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, Image, TextInput, StyleSheet, FlatList } from 'react-native';
+import { View, Text, TouchableOpacity, Image, StyleSheet, TextInput, FlatList } from 'react-native';
+import Pusher from 'pusher-js/react-native';
+import NetInfo from '@react-native-community/netinfo';
+import api from '../constants/ngrok';
 import Header from '../components/Header';
-import { TouchableOpacity } from 'react-native-gesture-handler';
-import {
-    Pusher,
-    PusherMember,
-    PusherChannel,
-    PusherEvent,
-} from '@pusher/pusher-websocket-react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
-const messages = [
-    { id: '1', text: 'Hello there!', type: 'received' },
-    { id: '2', text: 'Hi! How are you?', type: 'sent' },
-    // Add more messages here...
-];
+// Enable pusher logging - don't include this in production
+Pusher.logToConsole = true;
+
+let pusher = new Pusher('7fac0a92c0df57946b2e', {
+    cluster: 'mt1',
+});
+
+let channel = pusher.subscribe('chat');
 
 export default function Message({ navigation }) {
+    useEffect(() => {
+        const fetchData = async () => {
 
+            AsyncStorage.getItem('parent')
+                .then(userDataJson => {
+                    const userData = JSON.parse(userDataJson);
+                    setParent(userData);
+                })
+                .catch(error => {
+                    console.error('Error retrieving user data:', error);
+                });
 
-
+        }
+        fetchData(); // Call the asynchronous function
+    }, []);
+    const [parent, setParent] = useState();
 
     const [messages, setMessages] = useState([]);
-    const [message, setMessage] = useState('');
+    const [input, setInput] = useState('');
 
     useEffect(() => {
-        const pusher = Pusher.getInstance();
-
-        pusher.init({
-            apiKey: "7fac0a92c0df57946b2e",
-            cluster: "mt1",
-        }).then(() => {
-            return pusher.connect();
-        }).then(() => {
-            return pusher.subscribe({
-                channelName: "chat",
-                onEvent: (event) => {
-                    console.log(`Event received: ${event}`);
-                    setMessages(prevMessages => [...prevMessages, event.data]);
-                }
-            });
+        channel.bind('message', function (data) {
+            setMessages(prevMessages => [...prevMessages, data]);
         });
-
         return () => {
-            pusher.unsubscribe({ channelName: "chat" });
-            pusher.disconnect();
+            channel.unbind_all();
+            channel.unsubscribe();
         };
     }, []);
-
     const sendMessage = async () => {
-        if (message.trim() === '') return;
+        await fetch(`${api}/api/messages`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
 
-        try {
-            const response = await fetch('http://127.0.0.1:8000/api/messages', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({ message }),
-            });
+            body: JSON.stringify({
+                username: parent?.fullname,
+                message: input,  // assuming 'input' is your message state variable in React Native
+                type: 'sent',
+            })
+        })
 
-            if (response.ok) {
-                setMessage('');
-            } else {
-                console.error('Failed to send message');
-            }
-        } catch (error) {
-            console.error('Error sending message:', error);
-        }
-    };
+        setInput('');  // assuming 'setInput' is your setter function for the message state variable in React Native
+    }
 
     return (
         <View style={styles.container}>
@@ -84,8 +77,9 @@ export default function Message({ navigation }) {
                 data={messages}
                 keyExtractor={(item) => item.id}
                 renderItem={({ item }) => (
+                    //  
                     <View style={[styles.item, item.type === 'sent' ? styles.itemOut : styles.itemIn]}>
-                        <Text style={styles.messageText}>{item.text}</Text>
+                        <Text style={styles.messageText}>{item.message}</Text>
                     </View>
                 )}
                 contentContainerStyle={styles.chatContainer}
@@ -97,18 +91,11 @@ export default function Message({ navigation }) {
                         style={styles.inputs}
                         placeholder="Taper votre message..."
                         underlineColorAndroid="transparent"
-                    />
-                    <FlatList
-                        data={messages}
-                        keyExtractor={(item, index) => index.toString()}
-                        renderItem={({ item }) => (
-                            <Text style={{ padding: 8, borderBottomWidth: 1, borderBottomColor: '#ccc' }}>
-                                {item}
-                            </Text>
-                        )}
+                        value={input}
+                        onChangeText={text => setInput(text)}
                     />
                 </View>
-                <TouchableOpacity style={styles.btnSend}>
+                <TouchableOpacity onPress={sendMessage} style={styles.btnSend}>
                     <Image
                         source={{ uri: 'https://img.icons8.com/small/75/ffffff/filled-sent.png' }}
                         style={styles.iconSend}
@@ -173,7 +160,7 @@ const styles = StyleSheet.create({
     },
     itemIn: {
         alignSelf: 'flex-start',
-        backgroundColor: '#e12f84',
+        backgroundColor: '#ee87fA',
     },
     itemOut: {
         alignSelf: 'flex-end',

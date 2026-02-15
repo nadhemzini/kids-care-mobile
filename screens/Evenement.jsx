@@ -75,7 +75,10 @@ const Home = ({ navigation }) => {
 
             <ScrollView style={{ flex: 1, width: '100%' }}>
                 {response.map((evenements, index) =>
-                    <Card start={evenements.start} end={evenements.end} title={evenements.title} description={evenements.description} />
+                    <>
+                        <Text style={{ paddingLeft: 15, fontSize: 20, color: COLORS.primary, fontWeight: 'bold' }} >Evenement n {index + 1}</Text>
+                        <Card Key={index} start={evenements.start} end={evenements.end} title={evenements.title} description={evenements.description} />
+                    </>
                 )}
             </ScrollView>
 
